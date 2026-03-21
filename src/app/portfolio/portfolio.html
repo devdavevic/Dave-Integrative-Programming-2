@@ -1,0 +1,98 @@
+<section id="main">
+
+  <header id="header">
+    <nav class="navigation">
+
+      <a class="logo" href="#">
+        D
+      </a>
+
+      <ul class="menu">
+        <li><a href="#main">Home</a></li>
+        <li><a href="#about-me">About Me</a></li>
+        <li><a href="#our-services">Our Services</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-social">
+        <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+
+    </nav>
+  </header>
+
+  <div class="main-content">
+    <img alt="Dave" class="main-img" src="assets/images/dave.jpeg">
+
+    <strong>Hi, I'm {{ name }}</strong>
+    <span>I'm A {{ role }}</span>
+
+    <h1>Passionate to create amazing websites.</h1>
+
+    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+  </div>
+
+</section>
+
+<section id="about-me">
+  <strong>About Me</strong>
+  <h2>Hello, I'm A {{ role }}</h2>
+
+  <div class="about-text">
+    <h3>Passionate to create amazing websites.</h3>
+    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+
+    <a href="assets/cv/cv.docx" download>
+      Download My CV
+    </a>
+  </div>
+</section>
+
+<section id="our-services">
+
+  <div class="services-heading">
+    <div class="services-heading-text">
+      <strong>Our Services</strong>
+      <h2>High Quality Services For You</h2>
+    </div>
+  </div>
+
+  <div class="services-box-container">
+
+    <div class="service-box" *ngFor="let service of services">
+      <i [class]="service.icon"></i>
+
+      <strong>{{ service.title }}</strong>
+
+      <p>{{ service.description }}</p>
+
+      <a href="#contact">Contact Us</a>
+    </div>
+
+  </div>
+
+</section>
+
+<section id="contact">
+
+  <strong>WHATS NEXT</strong>
+
+  <h3>Lets work together!</h3>
+
+  <p>
+    If you'd like to talk about a project, message me at
+    <b>{{ email }}</b>
+  </p>
+
+  <a class="contact-btn" [href]="'mailto:' + email">
+    Write Me An Email
+  </a>
+
+</section>
+
+<footer>
+  <span>Copyright 2026 - {{ name }} Portfolio</span>
+</footer>
