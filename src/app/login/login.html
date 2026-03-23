@@ -1,4 +1,4 @@
-<div class="login-wrap">
+<div *ngIf="!showDashboard" class="login-wrap">
   <div class="login-html">
 
     <!-- Tabs -->
@@ -12,7 +12,7 @@
       <!-- Sign In Form -->
       <div class="sign-in-htm">
         <!-- Display message -->
-        <h2 *ngIf="isLoginSuccessful" style="color: #00ff00;">{{ result }}</h2>
+
         <h2 *ngIf="!isLoginSuccessful" style="color: #ff0000;">{{ result }}</h2>
     
 
@@ -70,4 +70,31 @@
 
     </div>
   </div>
+</div>
+
+<!-- DASHBOARD -->
+<div *ngIf="showDashboard" class="dashboard-wrap">
+
+  <aside class="sidebar">
+    <h2>My Dashboard</h2>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Analytics</a></li>
+      <li><a href="#">Settings</a></li>
+      <li><a href="#" (click)="logout()">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="dashboard-main">
+    <h1>Welcome, {{ currentUser }}</h1>
+    <p>This is your sample dashboard.</p>
+
+    <div class="matrix">
+      <div class="matrix-cell">1</div>
+      <div class="matrix-cell">2</div>
+      <div class="matrix-cell">3</div>
+      <div class="matrix-cell">4</div>
+    </div>
+  </main>
+
 </div>

@@ -22,6 +22,7 @@ export class LoginComponent {
   isAdmin: boolean = false;
   currentUser: string = '';
   result: string = '';
+  showDashboard: boolean = false;
 
   // Example users
   userList: User[] = [
@@ -40,11 +41,22 @@ export class LoginComponent {
       this.isLoginSuccessful = true;
       this.currentUser = loggedInUser.username;
       this.isAdmin = loggedInUser.type === 'admin';
-      this.result = `Hello, ${this.currentUser}!`;
+      this.showDashboard = true;
+
     } else {
       this.isLoginSuccessful = false;
       this.isAdmin = false;
       this.result = 'Invalid username or password!';
     }
   }
+
+    logout() {
+    this.showDashboard = false;
+    this.username = '';
+    this.password = '';
+    this.currentUser = '';
+    this.isLoginSuccessful = false;
+  }
+
+  
 }
