@@ -209,3 +209,40 @@ a{color:inherit;text-decoration:none}
   text-align: center;
   font-size: 24px;
 }
+
+.table-wrap {
+  margin-top: 20px;
+  max-height: 180px;
+  overflow-y: auto;
+  border-radius: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: white;
+  background: rgba(255,255,255,.08);
+  font-size: 13px;
+}
+
+th, td {
+  padding: 8px;
+  text-align: center;
+}
+
+th {
+  background: rgba(17,97,238,.8);
+}
+
+tr:nth-child(even) {
+  background: rgba(255,255,255,.05);
+}
+
+tr:hover {
+  background: rgba(255,255,255,.12);
+}
+.sign-up-htm{
+  max-height: 700px;
+  overflow-y: auto;
+  padding-right: 10px;
+}

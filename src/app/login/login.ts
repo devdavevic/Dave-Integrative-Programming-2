@@ -6,6 +6,7 @@ interface User {
   username: string;
   password: string;
   type: 'admin' | 'user';
+  email?: string;
 }
 
 @Component({
@@ -16,6 +17,7 @@ interface User {
   styleUrls: ['./login.css']
 })
 export class LoginComponent {
+
   username: string = '';
   password: string = '';
   isLoginSuccessful: boolean = false;
@@ -24,13 +26,17 @@ export class LoginComponent {
   result: string = '';
   showDashboard: boolean = false;
 
+  // Sign up fields
+  newUsername: string = '';
+  newPassword: string = '';
+  repeatPassword: string = '';
+  email: string = '';
+
   // Example users
   userList: User[] = [
-    { username: 'admin', password: '1234567', type: 'admin' },
-    { username: 'user', password: '123', type: 'user' }
+    { username: 'admin', password: '1234567', type: 'admin', email: 'admin@gmail.com' },
+    { username: 'user', password: '123', type: 'user', email: 'user@gmail.com' }
   ];
-
-  constructor() {}
 
   validateLogin() {
     const loggedInUser = this.userList.find(
@@ -42,7 +48,7 @@ export class LoginComponent {
       this.currentUser = loggedInUser.username;
       this.isAdmin = loggedInUser.type === 'admin';
       this.showDashboard = true;
-
+      this.result = '';
     } else {
       this.isLoginSuccessful = false;
       this.isAdmin = false;
@@ -50,13 +56,52 @@ export class LoginComponent {
     }
   }
 
-    logout() {
+  registerUser() {
+    if (
+      this.newUsername === '' ||
+      this.newPassword === '' ||
+      this.repeatPassword === '' ||
+      this.email === ''
+    ) {
+      alert('Please fill in all fields');
+      return;
+    }
+
+    if (this.newPassword !== this.repeatPassword) {
+      alert('Passwords do not match');
+      return;
+    }
+
+    const existingUser = this.userList.find(
+      user => user.username === this.newUsername
+    );
+
+    if (existingUser) {
+      alert('Username already exists');
+      return;
+    }
+
+    this.userList.push({
+      username: this.newUsername,
+      password: this.newPassword,
+      type: 'user',
+      email: this.email
+    });
+
+    alert('User registered successfully');
+
+    // Clear fields
+    this.newUsername = '';
+    this.newPassword = '';
+    this.repeatPassword = '';
+    this.email = '';
+  }
+
+  logout() {
     this.showDashboard = false;
     this.username = '';
     this.password = '';
     this.currentUser = '';
     this.isLoginSuccessful = false;
   }
-
-  
 }
