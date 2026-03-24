@@ -246,3 +246,10 @@ tr:hover {
   overflow-y: auto;
   padding-right: 10px;
 }
+
+.error{
+  color:#ff4d4d;
+  font-size:12px;
+  display:block;
+  margin-top:5px;
+}

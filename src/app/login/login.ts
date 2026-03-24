@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 
 interface User {
   username: string;
@@ -12,7 +12,7 @@ interface User {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrls: ['./login.css']
 })
@@ -38,6 +38,13 @@ export class LoginComponent {
     { username: 'user', password: '123', type: 'user', email: 'user@gmail.com' }
   ];
 
+  signupForm = new FormGroup({
+    newUsername: new FormControl('', Validators.required),
+    email: new FormControl('', [Validators.required, Validators.email]),
+    newPassword: new FormControl('', [Validators.required, Validators.minLength(6)]),
+    repeatPassword: new FormControl('', Validators.required)
+  });
+
   validateLogin() {
     const loggedInUser = this.userList.find(
       user => user.username === this.username && user.password === this.password
@@ -56,46 +63,43 @@ export class LoginComponent {
     }
   }
 
-  registerUser() {
-    if (
-      this.newUsername === '' ||
-      this.newPassword === '' ||
-      this.repeatPassword === '' ||
-      this.email === ''
-    ) {
-      alert('Please fill in all fields');
-      return;
-    }
+registerUser() {
 
-    if (this.newPassword !== this.repeatPassword) {
-      alert('Passwords do not match');
-      return;
-    }
-
-    const existingUser = this.userList.find(
-      user => user.username === this.newUsername
-    );
-
-    if (existingUser) {
-      alert('Username already exists');
-      return;
-    }
-
-    this.userList.push({
-      username: this.newUsername,
-      password: this.newPassword,
-      type: 'user',
-      email: this.email
-    });
-
-    alert('User registered successfully');
-
-    // Clear fields
-    this.newUsername = '';
-    this.newPassword = '';
-    this.repeatPassword = '';
-    this.email = '';
+  if (this.signupForm.invalid) {
+    this.signupForm.markAllAsTouched();
+    return;
   }
+
+  const username = this.signupForm.value.newUsername ?? '';
+  const email = this.signupForm.value.email ?? '';
+  const password = this.signupForm.value.newPassword ?? '';
+  const repeatPassword = this.signupForm.value.repeatPassword ?? '';
+
+  if (password !== repeatPassword) {
+    alert('Passwords do not match');
+    return;
+  }
+
+  const existingUser = this.userList.find(
+    user => user.username === username
+  );
+
+  if (existingUser) {
+    alert('Username already exists');
+    return;
+  }
+
+  this.userList.push({
+    username: username,
+    password: password,
+    type: 'user',
+    email: email
+  });
+
+  alert('User registered successfully');
+
+  this.signupForm.reset();
+}
 
   logout() {
     this.showDashboard = false;
