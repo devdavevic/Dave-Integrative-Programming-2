@@ -87,24 +87,67 @@
 
   <div class="hr"></div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Username</th>
-          <th>Email</th>
-          <th>Type</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let user of userList">
-          <td>{{ user.username }}</td>
-          <td>{{ user.email }}</td>
-          <td>{{ user.type }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+<div class="group" style="display: flex; gap: 8px;">
+<input
+  type="text"
+  class="input"
+  placeholder="Search users..."
+  [(ngModel)]="searchTerm"
+  [ngModelOptions]="{standalone: true}"
+  (ngModelChange)="search()" />
+  <button type="button" class="button" (click)="search()">Search</button>
+</div>
+
+<!-- Display error if user not found -->
+<div *ngIf="searchError" style="color: red; margin-top: 8px;">
+  {{ searchError }}
+</div>
+
+
+<div class="table-wrap" *ngIf="paginatedUsers.length > 0; else noUsers">
+  <table>
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Type</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of paginatedUsers; let i = index; trackBy: trackByIndex">
+        <td>{{ user.username }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.type }}</td>
+          <td>
+            <button (click)="editUser(user)">Edit</button>
+            <button (click)="deleteUser(user)">Delete</button>
+          </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #noUsers>
+<div *ngIf="filteredUserList.length === 0 && searchTerm.trim() !== ''" style="color: red; margin-top: 8px;">
+  User not found!
+</div>
+</ng-template>
+
+<div class="pagination" *ngIf="searchTerm.trim() === '' && filteredUserList.length > itemsPerPage">
+
+  <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+
+  <button
+    *ngFor="let page of [].constructor(totalPages); let i = index"
+    [class.active]="currentPage === i + 1"
+    (click)="goToPage(i + 1)">
+    {{ i + 1 }}
+  </button>
+
+  <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+
+</div>
 
   <div class="foot-lnk">
     <label for="tab-1">Already Member?</label>

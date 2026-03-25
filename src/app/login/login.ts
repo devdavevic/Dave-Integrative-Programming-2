@@ -1,13 +1,9 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
+import { IUserModel, RegularUser } from '../user/models/user.model';
+import { UserService } from '../user/services/user';
 
-interface User {
-  username: string;
-  password: string;
-  type: 'admin' | 'user';
-  email?: string;
-}
 
 @Component({
   selector: 'app-login',
@@ -17,26 +13,20 @@ interface User {
   styleUrls: ['./login.css']
 })
 export class LoginComponent {
+  username = '';
+  password = '';
+  isLoginSuccessful = false;
+  isAdmin = false;
+  currentUser = '';
+  result = '';
+  showDashboard = false;
+  isSearching = false;
+  searchError: string = '';
 
-  username: string = '';
-  password: string = '';
-  isLoginSuccessful: boolean = false;
-  isAdmin: boolean = false;
-  currentUser: string = '';
-  result: string = '';
-  showDashboard: boolean = false;
+  editIndex: number | null = null;
 
-  // Sign up fields
-  newUsername: string = '';
-  newPassword: string = '';
-  repeatPassword: string = '';
-  email: string = '';
-
-  // Example users
-  userList: User[] = [
-    { username: 'admin', password: '1234567', type: 'admin', email: 'admin@gmail.com' },
-    { username: 'user', password: '123', type: 'user', email: 'user@gmail.com' }
-  ];
+  userList: IUserModel[] = [];
+  filteredUserList: IUserModel[] = []; // <-- new filtered array
 
   signupForm = new FormGroup({
     newUsername: new FormControl('', Validators.required),
@@ -45,11 +35,21 @@ export class LoginComponent {
     repeatPassword: new FormControl('', Validators.required)
   });
 
-  validateLogin() {
-    const loggedInUser = this.userList.find(
-      user => user.username === this.username && user.password === this.password
-    );
+  // Pagination
+  searchTerm: string = '';
+  currentPage: number = 1;
+  itemsPerPage: number = 2;
 
+  constructor(private userService: UserService) {
+    this.userService.users$.subscribe(users => {
+      this.userList = users;
+      this.filteredUserList = [...this.userList]; // initialize filtered list
+      this.currentPage = 1;
+    });
+  }
+
+  validateLogin() {
+    const loggedInUser = this.userService.validateLogin(this.username, this.password);
     if (loggedInUser) {
       this.isLoginSuccessful = true;
       this.currentUser = loggedInUser.username;
@@ -63,43 +63,110 @@ export class LoginComponent {
     }
   }
 
-registerUser() {
+  registerUser() {
+    if (this.signupForm.invalid) {
+      this.signupForm.markAllAsTouched();
+      return;
+    }
 
-  if (this.signupForm.invalid) {
-    this.signupForm.markAllAsTouched();
-    return;
+    const username = this.signupForm.value.newUsername ?? '';
+    const email = this.signupForm.value.email ?? '';
+    const password = this.signupForm.value.newPassword ?? '';
+    const repeatPassword = this.signupForm.value.repeatPassword ?? '';
+
+    if (password !== repeatPassword) {
+      alert('Passwords do not match');
+      return;
+    }
+
+    const newUser: IUserModel = new RegularUser(username, password, email) as any;
+    const userObj: IUserModel = {
+      username: newUser.username,
+      password: newUser.password,
+      email: newUser.email,
+      type: 'user'
+    };
+
+    if (this.editIndex !== null) {
+      this.userService.updateUser(this.editIndex, userObj);
+      this.editIndex = null;
+      alert('User updated successfully');
+    } else {
+      this.userService.addUser(userObj);
+      alert('User registered successfully');
+    }
+
+    this.signupForm.reset();
+    this.searchTerm = '';
+    this.filteredUserList = [...this.userList]; // reset filtered list
   }
 
-  const username = this.signupForm.value.newUsername ?? '';
-  const email = this.signupForm.value.email ?? '';
-  const password = this.signupForm.value.newPassword ?? '';
-  const repeatPassword = this.signupForm.value.repeatPassword ?? '';
+editUser(user: IUserModel) {
+  const index = this.userList.indexOf(user); // find real index in main list
+  if (index === -1) return;
 
-  if (password !== repeatPassword) {
-    alert('Passwords do not match');
-    return;
-  }
-
-  const existingUser = this.userList.find(
-    user => user.username === username
-  );
-
-  if (existingUser) {
-    alert('Username already exists');
-    return;
-  }
-
-  this.userList.push({
-    username: username,
-    password: password,
-    type: 'user',
-    email: email
+  const u = this.userList[index];
+  this.signupForm.patchValue({
+    newUsername: u.username,
+    email: u.email,
+    newPassword: u.password,
+    repeatPassword: u.password
   });
-
-  alert('User registered successfully');
-
-  this.signupForm.reset();
+  this.editIndex = index;
 }
+
+deleteUser(user: IUserModel) {
+  const index = this.userList.indexOf(user);
+  if (index === -1) return;
+
+  this.userService.deleteUser(index);
+  this.filteredUserList = [...this.userList]; // update filtered list after deletion
+}
+
+  // ------------------ SEARCH FUNCTION ------------------
+search() {
+  const term = this.searchTerm.trim().toLowerCase();
+
+  if (!term) {
+    this.filteredUserList = [...this.userList];
+    this.searchError = '';
+  } else {
+    this.filteredUserList = this.userList.filter(user =>
+      user.username.toLowerCase().includes(term)
+    );
+
+    this.searchError = this.filteredUserList.length === 0 ? 'User not found!' : '';
+  }
+
+  this.currentPage = 1; // reset page to first page of filtered results
+}
+  // PAGINATION
+get paginatedUsers(): IUserModel[] {
+  const term = this.searchTerm.trim().toLowerCase();
+
+  if (term) {
+    // SEARCH MODE: show all filtered users on one page
+    return this.filteredUserList;
+  }
+
+  // NORMAL PAGINATION
+  const start = (this.currentPage - 1) * this.itemsPerPage;
+  return this.filteredUserList.slice(start, start + this.itemsPerPage);
+} 
+
+get totalPages(): number {
+  return Math.max(1, Math.ceil(this.filteredUserList.length / this.itemsPerPage));
+}
+
+  goToPage(page: number) {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+    }
+  }
+
+  trackByIndex(index: number, item: IUserModel) {
+    return item.username;
+  }
 
   logout() {
     this.showDashboard = false;
